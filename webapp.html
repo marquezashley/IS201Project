@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photography Web App</title>
+<style>
+/* Camera body and shared controls */
+*{box-sizing:border-box}
+:root{--text:#FFFFFF;--accent:#BDD6E6;--line:#365678;--dim:#C7C9C7}
+body{margin:0;background:#07192D;color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main,header,footer{width:min(1180px,94%);margin:auto}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0}
+footer{color:var(--dim);font-size:13px;padding:22px 0}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700;letter-spacing:-.5px}
+button{cursor:pointer;color:inherit;font:600 15px system-ui;background:#10385F;border:1px solid #6E7CA0;border-radius:10px;padding:13px 18px;transition:background .18s}
+button:hover:enabled{background:#0047BA}
+button:disabled{opacity:.48;cursor:default}
+.primary{background:var(--accent);color:#002E5D;border-color:transparent}
+.primary:hover:enabled{background:#FFFFFF}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font:normal clamp(32px,3.3vw,48px)/1.05 Georgia,serif;letter-spacing:-.04em}
+p{color:#E7EFF7}
+small,.label,.meter{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
+.panel,.hero,.camera,figure{border:1px solid var(--line);background:#002E5D;border-radius:18px;overflow:hidden}
+.panel{padding:clamp(18px,2.2vw,32px);display:grid;gap:17px;align-content:center}
+.hero{position:relative;isolation:isolate;padding:clamp(30px,6vw,90px);min-height:clamp(480px,68vh,720px);display:flex;align-items:center}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#001B38FA,#002044D9 33%,transparent 76%)}
+.hero .art{z-index:-2}
+.hero h1{font-size:clamp(65px,8vw,118px);line-height:.93;margin:22px 0}
+em{color:var(--accent)}
+.hero p{max-width:405px;font-size:18px;margin-bottom:28px}
+.hero button{padding:17px 26px;font-size:17px}
+.hero .meter{position:absolute;bottom:24px;right:28px;color:white}
+.steps,.stats,.gallery{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
+.steps{padding:25px 0;border-bottom:1px solid var(--line)}
+.steps div{display:flex;align-items:center;gap:14px}
+.steps b{font:italic 28px Georgia;color:var(--accent)}
+/* Layered scene, focus marks and camera readout */
+.workspace{display:grid;grid-template-columns:1.85fr 1fr;gap:18px}
+.camera{padding:12px;background:#102B46;align-self:start}
+.finder,.photo{container-type:inline-size;position:relative;aspect-ratio:8/5;overflow:hidden;background:#102B46}
+.finder{border-radius:9px}
+.art,.art svg,.grid,.flash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.art svg{transition:filter .24s ease}
+.grid{background:linear-gradient(90deg,#ffffff56 1px,transparent 1px),linear-gradient(#ffffff56 1px,transparent 1px);background-size:33.333% 33.333%;box-shadow:inset 0 0 60px #0004}
+.focus{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:22%;height:32%;border:2px solid #FFFFFF;box-shadow:inset 0 0 0 1px #002E5D;clip-path:polygon(0 0,24% 0,24% 24%,76% 24%,76% 0,100% 0,100% 24%,76% 24%,76% 76%,100% 76%,100% 100%,76% 100%,76% 76%,24% 76%,24% 100%,0 100%,0 76%,24% 76%,24% 24%,0 24%);background:transparent}
+.flash{animation:flash .42s forwards;background:white}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+.badge{position:absolute;top:12px;left:12px;background:#001B38CE;padding:5px 9px;border-radius:5px;color:white}
+.meter{display:flex;justify-content:space-around;gap:8px;padding:14px 0 3px;color:var(--text)}
+nav{margin:0 0 18px;flex-wrap:wrap}
+progress{accent-color:var(--accent);width:120px;height:8px}
+.dial{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}
+output,.score{font:bold 30px monospace;color:var(--text)}
+input{width:100%;min-width:0;accent-color:var(--accent);cursor:pointer;height:28px}
+.dial button{font-size:22px;padding:6px 14px}
+.shutter{display:flex;gap:12px;align-items:center;justify-content:center;font-size:18px}
+.shutter:before{content:"";width:21px;height:21px;border:2px solid;border-radius:50%;background:radial-gradient(circle,#002E5D 52%,transparent 54%)}
+.stars{color:#efc975;letter-spacing:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.actions button{flex:auto}
+.stats{grid-template-columns:repeat(4,1fr)}
+.stats strong{display:block;font-size:26px}
+figcaption{padding:14px}
+figcaption .row{margin-top:8px;font-size:14px}
+dialog{background:#0C2440;color:inherit;border:1px solid var(--line);border-radius:18px;width:min(1050px,95%);padding:24px}
+dialog::backdrop{background:#000b}
+.gallery{margin-top:20px}
+@media(max-width:920px){
+.workspace{grid-template-columns:1fr}
+.gallery{grid-template-columns:repeat(2,1fr)}
+.hero p{max-width:310px}
+.steps{font-size:14px}
+}
+@media(max-width:620px){
+header,footer{font-size:13px}
+header{padding:15px 0}
+.hero{padding:25px 20px;align-items:end;min-height:550px}
+.hero:before{background:linear-gradient(0deg,#001B38 0%,#001B38EB 44%,transparent 85%)}
+.hero .art{width:145%;height:66%;left:-45%}
+.hero .meter,progress{display:none}
+.hero h1{font-size:57px;margin:14px 0}
+.hero p{font-size:16px;margin-bottom:18px}
+.steps,.gallery{grid-template-columns:1fr}
+.steps{gap:6px;padding:14px 0}
+.camera{padding:6px}
+.meter,small,.label{font-size:10px}
+nav button{padding:8px;font-size:13px}
+.workspace,.panel{gap:12px}
+.stats{grid-template-columns:1fr 1fr}
+.stats strong{font-size:22px}
+.panel{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.art svg{transition:none}.flash{display:none}}
+</style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <svg width="32" height="32" viewBox="-16 -16 32 32" stroke="#BDD6E6" fill="none" stroke-width="2">
+            <circle r="14"/><path d="M-14 0L-3 -6H12M-7 -12L3 -6L10 10M7 -12L7 0L-2 14M14 0L3 6H-12M7 12L-3 6L-10 -10M-7 12V0L2 -14"/>
+        </svg>
+        Beyond Auto Mode
+    </div>
+    <a href="fromscratch.html">← Back to Scratch Page</a>
+</header>
+<main id="app"></main>
+<dialog id="album">
+    <div class="row"><h2>Your portfolio</h2><button onclick="document.getElementById('album').close()">Close</button></div>
+    <div id="collection"></div>
+</dialog>
+<footer>Simplified depth-of-field simulation. Real cameras also depend on focus distance, lens choice and sensor size.</footer>
+<script>
+// The target ranges use the positions in this array. They stay hidden until capture.
+const stops = [1.8, 2.8, 4, 5.6, 8, 11, 16, 22];
+const jobs = [
+    {name:"The Engagement Shoot", request:"Keep us both crisp, but soften the lights and trees behind us into a romantic glow.", range:[0,1], fee:350,
+     details:["","the park lights compete with our faces"], win:"Our faces are sharp and the lights melt into a soft glow."},
+    {name:"The Mountain Adventure", request:"We want hikers to see it all, from the pines at the water’s edge to the snow on the distant peaks.", range:[5,7], fee:500,
+     details:["the lakeside pines and distant ridges look soft",""], win:"The wide depth of field connects the lakeside trees to the distant peaks."},
+    {name:"The Family Portrait", request:"We’re standing in three rows. Make sure everyone’s face is clear, including the kids in front.", range:[4,6], fee:400,
+     details:["some faces fall outside the sharp area","the garden fence draws attention away from us"], win:"All three rows look clear while the garden stays gently separated."},
+    {name:"The Restaurant Campaign", request:"Show off the whole stack of pancakes, from the berries to the bottom layer. Keep the café soft behind it.", range:[2,3], fee:250,
+     details:["the fruit and edges of the stack lose detail","the café shelves pull attention away from the plate"], win:"The berries and pancake edges have detail while the café fades away."},
+    {name:"The Flower Portrait", request:"Make this one bloom the star. I’d love a dreamy wash of garden colors behind its petals.", range:[0,1], fee:200,
+     details:["","the other flowers distract from the main bloom"], win:"The petals stand out beautifully against the soft garden colors."}
+];
+const app = document.querySelector("#app");
+let mission, attempts, setting, captured, portfolio, best;
+
+// SVG drawing helpers. Each depth plane is an independent, scalable illustration.
+const repeat = (n,draw) => Array.from({length:n},(_,i)=>draw(i)).join("");
+const path = (d,c) => `<path d="${d}" fill="${c}"/>`;
+const oval = (x,y,w,h,c) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}"/>`;
+const box = (x,y,w,h,c,r=0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"/>`;
+const place = (x,y,s,art) => `<g transform="translate(${x} ${y}) scale(${s})">${art}</g>`;
+function pine(x,y,size,color){
+    return place(x,y,size,box(-3,-100,6,100,color)+repeat(7,i=>{
+        const w=10+i*4, h=-128+i*13;
+        return path(`M0 ${h}l${w} 36 -${w} -8 -${w} 8Z`,color);
+    }));
+}
+function mountains(){
+    const sky = box(-50,-50,900,600,"#f7b47f")+
+        repeat(32,i=>box(-40,i*6.5,880,7,`rgba(112,90,119,${(32-i)/46})`))+
+        oval(589,115,66,66,"#ffebaf")+
+        repeat(13,i=>oval(i*173%800,40+i*37%138,20+i*4,2+i%4,"#ffdeac66"))+
+        path("M-30 229L100 94 260 201 414 112 580 214 740 94 830 165V510H-30Z","#aa7170")+
+        path("M-20 210L175 114 260 180 318 143 450 223 536 158 575 190 663 85 829 227V360H-20Z","#67546a")+
+        path("M663 85L715 130 685 121 679 143 662 114 634 154 636 132 599 166Z M536 158L558 180 540 173 515 190Z M175 114L222 151 186 134 170 149 156 134 123 142Z","#ffdbad")+
+        path("M663 85L815 215 733 202 704 170 722 197 687 166Z M536 158L576 191 536 227Z","#483f58")+
+        path("M-20 183Q200 195 407 273Q545 272 820 169V330H-20Z","#46465a")+
+        repeat(5,i=>path(`M${448+i*19} ${94-i*8}q6 -2 10 4 q3 -6 11 -5 q-7 2 -11 9Z`,"#493947"));
+    const lake = box(-10,300,820,210,"#799596")+
+        path("M0 300H800L652 344 572 331 480 377 371 342 298 362Z","#b4a399")+
+        repeat(55,i=>oval(595+Math.sin(i*33)*i*2,301+i*3.7,8+i%11*3,1.3,"#ffcf91"))+
+        repeat(95,i=>oval(i*137%800,310+i*31%190,i%25+5,1,"#ffebce66"))+
+        repeat(105,i=>pine(i*8,303, .12+Math.abs(i-70)*.005+(i%7)*.023,"#293e46"))+
+        path("M-10 265Q260 269 514 302L212 319 0 314Z M820 251L633 302H820Z","#283c40");
+    const front = path("M0 363Q190 302 403 463L534 500H0Z M820 348L736 412 620 500H820Z","#172e2e")+
+        repeat(22,i=>pine(i*19,420+i*3,2.3-i*.09+Math.sin(i)*.4,"#1c3435"))+
+        repeat(8,i=>pine(690+i*17,480-i*6,.52+i*.21+(i%3)*.32,"#172c2b"))+
+        pine(402,449,1.8,"#132925")+pine(360,462,1.2,"#1a322c")+
+        repeat(42,i=>oval(i*67%420,460+i*31%47,9,4,i%2?"#526249":"#354b37"));
+    return [sky,lake,front];
+}
+
+// Portraits share a drawing function with different hairstyles, clothing and positions.
+function person(x,y,size,skin,hair,shirt,long=false){
+    return place(x,y,size,
+        oval(0,5,55,64,hair)+
+        (long?box(-56,2,112,142,hair,22):"")+
+        path("M-95 310L-85 109Q-80 78 0 73Q80 78 85 109L95 310Z",shirt)+
+        box(-19,35,38,62,skin,17)+
+        oval(0,6,45,54,skin)+
+        path("M-47 8Q-64 -64 0 -58Q62 -62 47 12Q35 -14 12 -32Q-6 -8 -47 8",hair)+
+        oval(-17,9,3.2,4,hair)+oval(17,9,3.2,4,hair)+
+        path("M-14 30Q0 36 14 30Q0 46 -14 30","#fff3df")+
+        path("M-21 72L0 99 -22 119 -41 78M21 72L0 99 22 119 41 78","#fff4dfbb")+
+        path("M-60 138L-53 310H-72Z M60 138L53 310H72Z","#19191626")+
+        repeat(3,i=>oval(0,133+i*32,3,3,"#fffae6")));
+}
+function garden(evening){
+    return box(-50,-50,900,600,evening?"#f7ba85":"#c2daca")+
+        oval(535,130,85,85,"#ffe7ad")+
+        repeat(19,i=>oval(i*173%900-35,260+i*31%120,125,130,["#899457","#596c47","#364e3d","#bbac5a"][i%4]))+
+        repeat(9,i=>box(i*133%900-60,0,15+i*2,500,"#44382e"))+
+        repeat(40,i=>oval(i*137%900-50,i*73%125,60+i%4*10,65,["#314838","#526035","#8a883b","#a19647"][i%4]))+
+        box(-20,371,850,155,"#7d8d50")+
+        (evening?repeat(2,j=>`<path d="M0 ${j*75+20}q400 160 800 0" fill="none" stroke="#463b31" stroke-width="3"/>`+
+        repeat(18,i=>oval(i*47,28+j*75+320*(i/17)*(1-i/17),8,11,"#fff4bb"))):
+        repeat(23,i=>box(i*38-12,294,24,134,"#e1ceaa",10))+box(-10,330,840,14,"#ffebc8"))+
+        repeat(90,i=>oval(i*157%800,i*37%500,3+i%10,3+i%10,"#ffda834f"));
+}
+function bloom(x,y,s,c){
+    return place(x,y,s,box(-5,0,10,480,"#395535")+
+        path("M0 220Q-113 201 -126 108Q-32 125 0 220 M0 152Q110 119 108 49Q38 68 0 152","#51743d")+
+        repeat(14,i=>`<g transform="rotate(${i*360/14})">`+
+            oval(0,-65,27,64,c)+oval(0,-59,18,53,"#fff7d952")+
+            path("M0 -104Q-7 -47 0 -23Q7 -47 0 -104","#ac442a40")+"</g>")+
+        oval(0,0,37,37,"#864422")+
+        repeat(95,i=>oval(Math.cos(i*2.4)*Math.sqrt(i)*3.6,Math.sin(i*2.4)*Math.sqrt(i)*3.6,3,3,i%3?"#f4ac35":"#ffdc63")));
+}
+function pancakes(){
+    const cafe=box(-40,-40,880,580,"#693c2a")+
+        repeat(12,i=>box(i*72,0,68,350,"#915537"))+
+        repeat(2,j=>box(-10,120+j*160,830,18,"#402c21")+
+        repeat(9,i=>box(i*95+7,43+j*160,56,77,i%2?"#859682":"#d7b882",12)+box(i*95+5,39+j*160,60,12,"#422d22",4)))+
+        box(90,-20,360,289,"#ffe1ae")+box(254,-20,16,290,"#553a2b")+box(90,93,360,12,"#553a2b")+
+        box(-30,301,860,220,"#b67c56")+oval(635,301,98,22,"#643823")+
+        oval(711,242,47,44,"#fff3d9")+oval(711,242,32,29,"#935739")+
+        box(564,181,134,122,"#fff3d9",30)+oval(631,183,67,16,"#623920");
+    const plate=oval(400,402,280,78,"#74432e")+oval(400,383,288,83,"#ffefcd")+
+        oval(400,384,248,60,"#dec6a5")+oval(400,366,231,54,"#995022");
+    const stack=repeat(5,i=>oval(400,357-i*37,183,50,"#864622")+
+        box(217,324-i*37,366,38,"#e9a452",18)+oval(400,324-i*37,183,47,"#ffd68a")+
+        oval(400,321-i*37,174,41,"#bb6125"))+
+        path("M270 190Q371 113 532 185Q490 198 479 211V332Q463 366 454 330V230Q432 204 384 223V268Q365 295 360 269V219Z","#873014db")+
+        path("M344 170L389 143 456 155 410 186Z","#fff5a4");
+    const fruit=repeat(16,i=>{
+        const x=i<10?305+i*20:520+(i-10)*19,y=i<10?130+i*29%38:389+i*31%26;
+        return oval(x,y,16,16,i%3?"#343349":"#c12d24")+oval(x-4,y-6,5,4,"#fff6");
+    });
+    return [cafe,plate,stack,fruit];
+}
+// Layers use blur amounts in illustration units, scaled to each preview's width.
+function scene(id){
+    const dark="#36252a", tan="#c47b52", peach="#f1b58a";
+    if(id===0) return [[garden(true),24],
+        [person(331,211,1.32,tan,dark,"#293e48")+person(470,235,1.23,peach,"#6c392a","#fff3d9",true)+
+        repeat(8,i=>place(396+i*57%79,399+i*37%58,.21,bloom(0,0,1,i%2?"#da8077":"#fff3d7"))),0]];
+    if(id===1){
+        const [peaks,water,trees]=mountains();
+        return [[peaks,20],[water,0],[trees,13]];
+    }
+    if(id===2) return [[garden(false),32],
+        [person(295,138,1,tan,dark,"#ad6246",true)+person(505,128,1.06,peach,"#625142","#334858"),12],
+        [person(400,222,1.1,peach,dark,"#768555",true),0],
+        [person(239,316,.88,peach,"#784330","#ddb255")+person(565,303,.91,tan,dark,"#528684",true),9]];
+    if(id===3){
+        const [room,plate,stack,fruit]=pancakes();
+        return [[room,30],[plate,12],[stack,0],[fruit,11]];
+    }
+    return [[garden(false),28],
+        [repeat(19,i=>bloom(i*141%870,110+i*113%350,.28+i%5*.08,["#efa333","#ffdfba","#d95c57"][i%3])),18],
+        [bloom(400,222,1.22,"#f47867"),0]];
+}
+const scenes=jobs.map((_,id)=>scene(id));
+const blurScale=[1,.69,.35,.22,.1,.047,.016,0];
+function artwork(layers,index){
+    return '<div class="art">'+layers.map(([drawing,depth])=>
+        `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" data-depth="${depth}" style="filter:blur(${depth*blurScale[index]/8}cqw)" aria-hidden="true">${drawing}</svg>`
+    ).join("")+'</div>';
+}
+// The viewfinder and each portfolio tile have their own size reference.
+function welcome(){
+    mission=0;
+    portfolio=[];
+    app.innerHTML=`<section class="hero">
+        ${artwork(scenes[1],7)}
+        <div><small>Interactive photography simulator</small>
+        <h1>Beyond<br><em>Auto Mode</em></h1>
+        <p>Five clients. Three shots per assignment. Adjust the aperture to control what stays sharp, earn your fee and build a portfolio.</p>
+        <button class="primary" onclick="startJob()">Start shooting &nbsp; →</button></div>
+        <div class="meter">ƒ/22 &nbsp; 1/125 &nbsp; ISO 100</div>
+    </section>
+    <section class="steps"><div><b>01</b> Read the client brief</div><div><b>02</b> Dial in your aperture</div><div><b>03</b> Capture your best shot</div></section>`;
+    window.scrollTo(0,0);
+}
+
+// Game state. Only the best shot is kept, even after a lower-scoring retake.
+const money = shots => shots.reduce((sum,shot)=>sum+shot.pay,0);
+const stars = rating => `<span class="stars" aria-label="${rating} out of 5 stars">${"★".repeat(rating)}${"☆".repeat(5-rating)}</span>`;
+function evaluate(id,index){
+    const job=jobs[id];
+    const [low,high]=job.range;
+    const distance=Math.max(low-index,index-high,0);
+    const score=Math.max(0,100-distance*20);
+    return {id,index,score,rating:Math.max(1,score/20),pay:distance===0?job.fee:0};
+}
+function startJob(){
+    attempts=0;
+    best=null;
+    setting=3;
+    shoot();
+    window.scrollTo(0,0);
+}
+function shoot(){
+    captured=false;
+    const job=jobs[mission];
+    app.innerHTML=`
+    <nav>
+        <div class="row"><small>Mission ${mission+1} / 5</small><progress value="${mission+1}" max="5"></progress></div>
+        <div class="row"><b id="earned"></b><button onclick="openAlbum()">Portfolio (${portfolio.length})</button></div>
+    </nav>
+    <div class="workspace">
+        <div class="camera">
+            <div class="finder" role="img" aria-label="${job.name} preview">
+                ${artwork(scenes[mission],setting)}
+                <div class="grid"></div>
+                <div class="focus" style="width:${[38,22,21,48,39][mission]}%;top:${[45,57,45,48,44][mission]}%"></div>
+                <small class="badge">● Live &nbsp; AF-S</small>
+            </div>
+            <div class="meter"><span>Av</span><span id="reading"></span><span>SS Auto</span><span>ISO 100</span><span>RAW</span></div>
+        </div>
+        <section class="panel" id="brief" aria-live="polite">
+            <small>Client brief &nbsp; / &nbsp; $${job.fee} fee</small>
+            <h1>${job.name}</h1>
+            <p>“${job.request}”</p>
+            <div class="dial">
+                <div class="row"><label for="aperture" class="label">Aperture</label><output id="value" for="aperture"></output></div>
+                <div class="row">
+                    <button id="minus" aria-label="Lower f-number" onclick="adjust(setting-1)">−</button>
+                    <input type="range" id="aperture" min="0" max="7" step="1" oninput="adjust(Number(this.value))">
+                    <button id="plus" aria-label="Raise f-number" onclick="adjust(setting+1)">+</button>
+                </div>
+                <div class="row"><small>f/1.8 · Wide</small><small>Narrow · f/22</small></div>
+            </div>
+            <button class="primary shutter" onclick="capture()">Take Photo</button>
+            <div class="row"><small>Shot ${attempts+1} of 3</small><small>Best &nbsp; ${best?best.score:"—"} / 100</small></div>
+        </section>
+    </div>`;
+    showMoney();
+    adjust(setting);
+}
+function showMoney(){
+    document.querySelector("#earned").textContent="$"+(money(portfolio)+(best?.pay||0));
+}
+function adjust(index){
+    if(captured) return;
+    setting=Math.max(0,Math.min(7,index));
+    const label="f/"+stops[setting];
+    const slider=document.querySelector("#aperture");
+    slider.value=setting;
+    slider.setAttribute("aria-valuetext",label);
+    document.querySelector("#value").textContent=label;
+    document.querySelector("#reading").textContent=label;
+    document.querySelector("#minus").disabled=setting===0;
+    document.querySelector("#plus").disabled=setting===7;
+    document.querySelectorAll(".finder svg").forEach(layer=>{
+        layer.style.filter="blur("+layer.dataset.depth*blurScale[setting]/8+"cqw)";
+    });
+}
+function capture(){
+    if(captured || attempts>=3) return;
+    captured=true;
+    attempts++;
+    const job=jobs[mission];
+    const shot=evaluate(mission,setting);
+    if(!best || shot.score>best.score) best=shot;
+    showMoney();
+    const [low,high]=job.range;
+    const tooWide=setting<low;
+    const feedback=shot.pay ? job.win :
+        `At f/${stops[setting]}, ${job.details[tooWide?0:1]}. ${tooWide?"Raise the f-number to bring more distances into focus.":"Lower the f-number to soften the background."}`;
+    const finder=document.querySelector(".finder");
+    finder.querySelector(".badge").textContent="Captured · "+attempts+"/3";
+    finder.querySelector(".grid").remove();
+    finder.querySelector(".focus").remove();
+    finder.insertAdjacentHTML("beforeend",'<div class="flash"></div>');
+    document.querySelector("#brief").innerHTML=`
+        <small>${job.name}</small>
+        <div class="row"><span class="score">${shot.score}/100</span>${stars(shot.rating)}</div>
+        <h2>${shot.pay?"Client approved":"Client review"}</h2>
+        <p>“${feedback}”</p>
+        <div>Target aperture &nbsp; <b>f/${stops[low]} – f/${stops[high]}</b></div>
+        <small>Best ${best.score}/100 · $${best.pay} earned · ${3-attempts} retakes left</small>
+        <div class="actions">
+            ${attempts<3?'<button onclick="shoot()">Retake</button>':""}
+            <button class="primary" onclick="advance()">${mission===4?"See results":"Next mission"} →</button>
+        </div>`;
+}
+function advance(){
+    if(!captured) return;
+    captured=false;
+    portfolio.push(best);
+    mission++;
+    if(mission<jobs.length) startJob();
+    else results();
+}
+// Portfolio previews use the exact same scene and aperture as the winning shot.
+function gallery(){
+    if(!portfolio.length) return "<p>Finish an assignment to save your first photo.</p>";
+    return '<div class="gallery">'+portfolio.map(shot=>`
+        <figure>
+            <div class="photo">${artwork(scenes[shot.id],shot.index)}</div>
+            <figcaption><b>${jobs[shot.id].name}</b>
+            <div class="row"><span>f/${stops[shot.index]}</span><span>${shot.score}/100</span>${stars(shot.rating)}</div></figcaption>
+        </figure>`).join("")+"</div>";
+}
+function openAlbum(){
+    document.querySelector("#collection").innerHTML=gallery();
+    document.querySelector("#album").showModal();
+}
+function results(){
+    const total=portfolio.reduce((sum,s)=>sum+s.score,0);
+    const average=portfolio.reduce((sum,s)=>sum+s.rating,0)/5;
+    const title=total===500?"Master of Light":total>=400?"Aperture Expert":total>=300?"Skilled Photographer":"Emerging Photographer";
+    app.innerHTML=`<section class="panel">
+        <small>5 / 5 assignments complete &nbsp; · &nbsp; Achievement unlocked</small>
+        <h1>${title}</h1>
+        <div class="stats">
+            <div><small>Total score</small><strong>${total} / 500</strong></div>
+            <div><small>Percentage</small><strong>${total/5}%</strong></div>
+            <div><small>Earnings</small><strong>$${money(portfolio)}</strong></div>
+            <div><small>Avg. rating</small><strong>${average.toFixed(1)} / 5 ★</strong></div>
+        </div>
+        <p>A low f-number opens the aperture wide. The shallow depth of field helps a face or flower stand out. A higher f-number narrows the opening and keeps a deeper area sharp. For groups, check both the nearest and farthest faces.</p>
+        <div><button class="primary" onclick="welcome()">Play Again ↻</button></div>
+    </section><br><h2>Your portfolio</h2>${gallery()}`;
+    window.scrollTo(0,0);
+}
+welcome();
+</script>
+</body>
+</html>

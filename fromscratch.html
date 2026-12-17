@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Los Angeles | Travel Guide</title>
+    <link rel="stylesheet" href="css/fromscratch.css">
+</head>
+<body id="top">
+    <header class="hero">
+        <div>
+            <h1>Things to do in Los Angeles</h1>
+        </div>
+    </header>
+    <main>
+        <section class="story">
+            <div>
+                <h2>Why Los Angeles?</h2>
+                <p>I had the opportunity to serve as a missionary in Los Angeles, and it became one of my favorite places in the world. I loved the scenery, the food, and especially the people that I met!</p>
+            </div>
+            <img src="images/downeywall.jpg" alt="Downey Wall">
+        </section>
+
+        <section>
+            <h2 class="centered">My favorite places</h2>
+            <div class="gallery">
+                <figure>
+                    <img src="images/santamonica.jpg" alt="Santa Monica coastline">
+                    <figcaption>Santa Monica Pier</figcaption>
+                </figure>
+                <figure>
+                    <img src="images/marinadelrey.JPG" alt="Marina del Rey">
+                    <figcaption>Marina del Rey</figcaption>
+                </figure>
+                <figure>
+                    <img src="images/palosverdes.jpg" alt="Palos Verdes">
+                    <figcaption>Palos Verdes</figcaption>
+                </figure>
+                <figure>
+                    <img src="images/malibu.jpg" alt="Malibu coastline">
+                    <figcaption>Malibu</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="experiences">
+            <div>
+                <h2>My favorite restaurants</h2>
+                <ol>
+                    <li><strong>Latin</strong>
+                        <ul>
+                            <li>Los Primos Street Tacos</li>
+                            <li>Eduardo’s Border Grill</li>
+                            <li>The Spot Street Pupusas</li>
+                        </ul>
+                    </li>
+                    <li><strong>Mediterranean</strong>
+                        <ul>
+                            <li>The Green Olive</li>
+                            <li>Taste of Tehran</li>
+                        </ul>
+                    </li>
+                    <li><strong>Asian</strong>
+                        <ul>
+                            <li>BBQ + Rice</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+            <iframe class="video"
+                src="https://www.youtube.com/embed/UahP3ah7qFE?si=syrVkQeWKuNylJdD"
+                title="A glimpse of Los Angeles on YouTube"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen></iframe>
+        </section>
+
+        <section>
+            <h2 class="centered">Interesting facts</h2>
+            <div class="chart">
+                <div class="tableauPlaceholder" id="viz1797518804189">
+                    <noscript>
+                        <a href="https://public.tableau.com/views/LosAngelesNeighborhoodDemographics/D1">
+                            <img src="https://public.tableau.com/static/images/Lo/LosAngelesNeighborhoodDemographics/D1/1_rss.png" alt="Los Angeles neighborhood demographics on Tableau">
+                        </a>
+                    </noscript>
+                    <object class="tableauViz" aria-label="Los Angeles neighborhood demographics">
+                        <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F">
+                        <param name="embed_code_version" value="3">
+                        <param name="site_root" value="">
+                        <param name="name" value="LosAngelesNeighborhoodDemographics/D1">
+                        <param name="tabs" value="no">
+                        <param name="toolbar" value="yes">
+                        <param name="static_image" value="https://public.tableau.com/static/images/Lo/LosAngelesNeighborhoodDemographics/D1/1.png">
+                        <param name="animate_transition" value="yes">
+                        <param name="display_static_image" value="yes">
+                        <param name="display_spinner" value="yes">
+                        <param name="display_overlay" value="yes">
+                        <param name="display_count" value="yes">
+                        <param name="language" value="en-US">
+                    </object>
+                </div>
+            </div>
+            <script>
+                const dashboard = document.getElementById('viz1797518804189');
+                const viz = dashboard.querySelector('object');
+                const size = getComputedStyle(viz);
+                viz.style.width = size.width;
+                viz.style.height = size.height;
+                const tableau = document.createElement('script');
+                tableau.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                dashboard.insertBefore(tableau, viz);
+            </script>
+        </section>
+    </main>
+    <footer>
+        <div class="feature">
+            <div class="actions">
+                <a href="webapp.html">Web App</a>
+                <a href="index.html">My resume</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
