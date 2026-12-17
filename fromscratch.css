@@ -20,13 +20,17 @@ h1, h2, p, figure, ol, ul { margin: 0; }
     display: grid;
     justify-items: center;
     align-items: center;
-    min-height: clamp(19rem, 30vw, 36rem);
+    min-height: 13.875rem;
     padding: 2rem 5%;
     background: linear-gradient(100deg, transparent, #07192D40 75%),
                 url("../images/palmtrees.jpg") center 50% / cover;
     text-align: center;
     color: var(--white);
     text-shadow: 0 2px 8px #07192D80;
+}
+
+@media (min-width: 992px) {
+    .hero { min-height: 16.25rem; }
 }
 
 h1 {
