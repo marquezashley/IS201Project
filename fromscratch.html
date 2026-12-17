@@ -68,8 +68,8 @@
                 </ol>
             </div>
             <iframe class="video"
-                src="https://www.youtube.com/embed/UahP3ah7qFE?si=syrVkQeWKuNylJdD"
-                title="A glimpse of Los Angeles on YouTube"
+                src="https://www.youtube.com/embed/Y37Uq_-cFxI?si=_WkQunLVcC3SBUmR"
+                title="YouTube video player"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerpolicy="strict-origin-when-cross-origin"
                 allowfullscreen></iframe>
@@ -78,39 +78,14 @@
         <section>
             <h2 class="centered">Interesting facts</h2>
             <div class="chart">
-                <div class="tableauPlaceholder" id="viz1797518804189">
-                    <noscript>
-                        <a href="https://public.tableau.com/views/LosAngelesNeighborhoodDemographics/D1">
-                            <img src="https://public.tableau.com/static/images/Lo/LosAngelesNeighborhoodDemographics/D1/1_rss.png" alt="Los Angeles neighborhood demographics on Tableau">
-                        </a>
-                    </noscript>
-                    <object class="tableauViz" aria-label="Los Angeles neighborhood demographics">
-                        <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F">
-                        <param name="embed_code_version" value="3">
-                        <param name="site_root" value="">
-                        <param name="name" value="LosAngelesNeighborhoodDemographics/D1">
-                        <param name="tabs" value="no">
-                        <param name="toolbar" value="yes">
-                        <param name="static_image" value="https://public.tableau.com/static/images/Lo/LosAngelesNeighborhoodDemographics/D1/1.png">
-                        <param name="animate_transition" value="yes">
-                        <param name="display_static_image" value="yes">
-                        <param name="display_spinner" value="yes">
-                        <param name="display_overlay" value="yes">
-                        <param name="display_count" value="yes">
-                        <param name="language" value="en-US">
-                    </object>
-                </div>
+                <iframe class="tableauViz"
+                    title="Los Angeles neighborhood demographics"
+                    src="https://public.tableau.com/views/LosAngelesNeighborhoodDemographics/D1?:showVizHome=no&amp;:embed=yes"
+                    allowfullscreen></iframe>
             </div>
-            <script>
-                const dashboard = document.getElementById('viz1797518804189');
-                const viz = dashboard.querySelector('object');
-                const size = getComputedStyle(viz);
-                viz.style.width = size.width;
-                viz.style.height = size.height;
-                const tableau = document.createElement('script');
-                tableau.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
-                dashboard.insertBefore(tableau, viz);
-            </script>
+            <p class="chart-link">
+                <a href="https://public.tableau.com/views/LosAngelesNeighborhoodDemographics/D1" target="_blank" rel="noopener">Open the dashboard on Tableau Public</a>
+            </p>
         </section>
     </main>
     <footer>
